@@ -42,8 +42,15 @@ Play reloads ours; controls pop up at the end; tested in web mode).
 Debug trick: temp line in KestrelApp.onCreate `WebView.setWebContentsDebuggingEnabled(true)` + adb forward to
 webview_devtools_remote_<pid> + scratchpad cdp.py lets you run JS in the web player. Never commit it.
 Network note: web-mode seeks are slow on this VPN (googlevideo); some channels (e.g. "Tutor Mich") refuse m.youtube playback.
-NEXT: ad-free web check, live chat, local clip, smart downloads, Cast (ask user for device), Upload (ask first),
-then full regression + checker.
+2026-11-17/28: cc16514+914736c live chat (read phone-tested on 3 streams; send box shows signed in; NOT sent - posts
+publicly, ask user first), 2b17102+e2c9dd7 smart downloads (off by default; ran by itself on Wi-Fi, saved ~5 at 360p;
+force run: `cmd jobscheduler run -f -n androidx.work.systemjobscheduler dev.kestrel.app <id>`), d8cfc0c fix: crash
+when several downloads start at once (ForegroundServiceDidNotStartInTime), 87b71d4 local Clip (Media3 Transformer,
+5-60 s of a downloaded video -> share; NOT yet phone-tested).
+Note: ui.sh shows emoji above U+FFFF as "&#NNNNN;" (uiautomator dump), the app itself is fine.
+Note: SmokeTest hits YouTube over the network and sometimes times out; rerun the build.
+User: skip Cast (no device).
+NEXT: phone-test Clip, ad-free web check, Upload (ask first), then full regression + checker.
 Earlier note (old): Back in fullscreen once left a black paused screen (not reproduced yet). Direct mode, captions, audio track,
 sleep timer, PiP, popup, local file, live not yet tested on the new overlay.
 
