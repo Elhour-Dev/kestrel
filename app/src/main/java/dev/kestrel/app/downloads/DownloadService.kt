@@ -18,20 +18,23 @@ import kotlinx.coroutines.launch
 /** Foreground service that keeps downloads running and shows their progress. */
 class DownloadService : LifecycleService() {
     private var started = false
+    private var lastStartId = 0
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        lastStartId = startId
+        // Every startForegroundService() needs its own startForeground(), or Android kills the app.
+        ServiceCompat.startForeground(
+            this, 7, build(),
+            if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
+        )
         if (!started) {
             started = true
-            ServiceCompat.startForeground(
-                this, 7, build(),
-                if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
-            )
             lifecycleScope.launch {
                 Graph.downloads.items.collectLatest {
                     if (Graph.downloads.activeCount == 0) {
-                        ServiceCompat.stopForeground(this@DownloadService, ServiceCompat.STOP_FOREGROUND_REMOVE)
-                        stopSelf()
+                        // Don't stop while a newer start is on its way (it would crash the app).
+                        if (stopSelfResult(lastStartId)) ServiceCompat.stopForeground(this@DownloadService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                     } else {
                         getSystemService(android.app.NotificationManager::class.java).notify(7, build())
                     }
