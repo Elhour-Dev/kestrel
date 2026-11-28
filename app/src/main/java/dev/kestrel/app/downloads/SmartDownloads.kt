@@ -53,6 +53,8 @@ object SmartDownloads {
         picks.forEach { dl.enqueue(it, audioOnly = false, quality = QUALITY, smart = true) }
         // Oldest smart downloads beyond the limit (the list is newest first).
         dl.items.value.filter { it.smart && it.status == DlStatus.Done }.drop(KEEP).forEach { dl.delete(it.id) }
+        // You didn't ask for these, so don't leave failed ones in the list.
+        dl.items.value.filter { it.smart && it.status == DlStatus.Failed }.forEach { dl.delete(it.id) }
         // Stay alive while they download (the app may be in the background); WorkManager stops us after ~10 min.
         while (dl.items.value.any { it.smart && it.status in setOf(DlStatus.Queued, DlStatus.Running, DlStatus.Merging) }) delay(5_000)
     }
